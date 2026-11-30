@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>聽得到，寫不出</title>
+<meta name="description" content="A short interactive piece on hearing Cantonese and trying to write it down.">
+<meta name="theme-color" content="#13705F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <span class="bar-title" data-copy="title">聽得到，寫不出</span>
+    <span class="bar-step" id="stepLabel" aria-live="polite"></span>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch to English">EN</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+</header>
+
+<main id="stage" tabindex="-1"></main>
+
+<nav class="pager" id="pager">
+  <button type="button" class="btn ghost" id="backBtn">上一步</button>
+  <button type="button" class="btn solid" id="nextBtn">下一步</button>
+</nav>
+
+<noscript><p class="noscript">This page needs JavaScript to play audio.</p></noscript>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
