@@ -1,46 +1,72 @@
 # 識聽識講，唔識寫 / Can hear it, can say it, can't write it
 
-Interactive companion for the 校學士 capstone exhibition (X.EDU, 12/18–12/20). Visitors scan the QR code on the poster.
-Static site: no backend, nothing is recorded. Hosted on GitHub Pages.
+Interactive site for the 校學士 capstone exhibition (X.EDU, 2026-12-18 – 12-20).
+Visitors scan the QR code on the poster: **https://111506025.github.io/teng1dou2/**
 
-## Editing
-- **Words, glosses, notes, all interface text (中／EN):** `content.js`. `app.js` doesn't need touching.
-- **諧音 column:** placeholder examples. Replace with ones your students actually wrote.
+Static site (plain HTML/CSS/JS, no build step, no dependencies to install). Answers and recordings are sent
+to a Google Sheet through a Google Apps Script web app (see *Data* below).
 
-## Recordings
-Put files in `audio/`, named exactly as below, in `.mp3` (or change `audioExt` in `content.js`, e.g. to `m4a`).
-Until a file exists, standard items use the phone's built-in Cantonese voice if it has one; 懶音 items show "錄音待補".
+## Data freeze (2026-12-14)
+No new recordings are being added. The published set is final:
 
-| Step | Files |
+- **532 clips, 29 speakers** (S1–S30; S16 has no public clips), in `audio/clips/<word>/<speaker>.mp3`, listed in `audio/manifest.js`.
+- Cut-offs: batch 1 = S1–S25 (12/5), batch 2 = S26–S29 (12/8), batch 3 = S30 (12/12).
+- Response data for the charts was closed 12/11 (last response used: 12/9). The site still sends answers
+  to the Sheet during the exhibition; those rows come after the cut-off.
+- The review pipeline (labels, review results, export_site.py, make_charts.py) lives in the private
+  `teng1dou2-review` folder on the author's computer, not in this repo.
+
+Tag `data-freeze-2026-12-14` marks this state.
+
+## Pages
+| File | What it is |
 |---|---|
-| 1 聽完寫低 | `m4goi1` `sik6faan6` `jyut6jyu5` |
-| 2 六個聲調 | `si1` `si2` `si3` `si4` `si5` `si6` |
-| 3 不靠注音 | `nei5hou2` `jat1cai4` `leng3` |
-| 4 聽唔聽到分別 | `ngo5` `o5` `nei5` `lei5` `gwong2dung1waa2` `gong2dung1waa2` |
+| `index.html` + `app.js`, `content.js` | Main site (the exhibition's core): five short steps on hearing vs writing Cantonese |
+| `transcribe.html` + `transcribe.js` | 聽一聽，寫下來: listen to real voices, write down what you hear |
+| `native.html` + `native.js` | 像不像母語者？: unlabelled voices, judge which sound native and why |
+| `record.html` + `record.js` | 幫我錄個音: recording page for contributors (closed for new data, still works) |
+| `about.js`, `share.js`, `shared.js`, `kiosk.js`, `script.js` | About box, share/“還想玩嗎？” links, saving, kiosk mode |
+| `vendor/opencc-t2cn.js` | Traditional → Simplified for the 简 switch (OpenCC, Apache-2.0) |
+| `fonts/` | Atkinson Hyperlegible (OFL) |
+| `apps-script/sheet-script.gs` | Source of the Google Apps Script that receives answers (copy only; the live one runs in Google) |
 
-18 clips total. Tip: record each standalone, leave ~0.3 s silence at each end, phone voice memo is fine.
+All interface text (中／简／EN), words and settings are in `content.js`. `SITE.nativeJudge` configures the
+native page (number of voices, exclusions, each non-native speaker's L1 tonal/non-tonal).
 
-## Collecting recordings from other people
-`record.html` (not linked from the main site) lets contributors record each word on their phone.
-They see only characters and meanings, never Jyutping. Recordings go to the Drive folder
-"teng1dou2 recordings", with one row per clip in the Sheet's "recordings" tab (contributor code, group, place, consent).
+## Run locally
+Any static server, from the repo folder:
 
-## Transcription page
-`transcribe.html` plays the words in `transcribeList` (content.js) and asks people to write them down,
-plus which method they used. Rows go to the "responses" tab with step `transcribe` / `transcribe-method`.
-It uses the same audio files as the main site.
+```
+python -m http.server 8000
+```
 
-## Thoughts box
-End of the main site and the transcription page. Rows have step `thoughts` (up to 1000 characters).
+then open http://localhost:8000/. (Opening `index.html` straight from the file system blocks audio on some browsers.)
 
-## 像不像母語者？ page
-`native.html` plays several unlabelled voices saying 詩史試時市事 (learners mixed with native speakers, taken from
-`audio/manifest.js`), asks "does this sound native? why?", then reveals who each voice was without scoring.
-Settings: `nativeJudge` in content.js (how many voices, max learners, exclusions, each learner's L1 tonal/nontonal).
-Rows: `native-set` (which speaker was A–F), `native-judge`, `native-why`, `native-why-text`, `native-mirror`, `thoughts`.
-Linked from the end of the main site.
+## Deploy (GitHub Pages)
+Settings → Pages → *Build and deployment*: Source **Deploy from a branch**, branch **main**, folder **/ (root)**.
+The `.nojekyll` file keeps Pages from running Jekyll. Every push to `main` goes live within a minute or two.
+The repo name must stay `teng1dou2`, or the poster QR code stops matching.
+
+## Data (Google Sheet)
+`SITE.saveEndpoint` in `content.js` is the Apps Script web-app URL. The script writes:
+
+- answers → tab `responses` (time, session, interface, cantonese_level, step, item, answer)
+- recordings → Drive folder “teng1dou2 recordings” + tab `recordings`
+- failures → tab `errors`
+
+To change the script: paste the new version into the Apps Script editor, then Deploy → Manage deployments →
+edit → Version: New version → Deploy. This keeps the same URL, so `content.js` doesn't change.
+Empty `saveEndpoint` and the site works the same without saving anything.
+
+Analysis notes: for `native-judge`, take the last row per session + voice (a changed pick adds a row).
+Row types per page: transcribe (`transcribe`, `transcribe-method`, `transcribe-order`, `transcribe-hanzi`,
+`romanisation`), native (`native-set`, `native-judge`, `native-why`, `native-why-text`, `native-mirror`,
+`romanisation`), all pages (`thoughts`).
 
 ## Booth kiosk mode
-Open any page with `?kiosk=1` on the booth tablet (e.g. `https://…/teng1dou2/?kiosk=1`). After 60 s untouched it asks
-"還有人在嗎？" and, with no answer in 15 s, goes back to the start with a new session and default language.
-`?idle=90` changes the wait; `?kiosk=0` turns it off. Not active on record.html.
+Add `?kiosk=1` on the booth tablet, e.g. `https://111506025.github.io/teng1dou2/?kiosk=1`. After 60 s untouched
+it asks “還有人在嗎？” and, with no answer in 15 s, goes back to the start with a new session and default language.
+`?idle=90` changes the wait; `?kiosk=0` turns it off. Not active on `record.html`.
+
+## Wording
+「懶音」 always appears in quotes in user-facing text.
